@@ -1,7 +1,7 @@
 import pandas as pd
 import argparse
 import pathlib
-from mining.structure import PROFILE_B, PROFILE_A, PATTERNS
+from preprocessing.structure import PROFILE_B, PROFILE_A, PATTERNS
 import re
 from typing import Optional
 import numpy as np

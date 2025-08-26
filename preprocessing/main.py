@@ -1,12 +1,51 @@
-SYMBOLS = set(r"!@#$%^&*()-_=+[]{};:'\",.<>/?\|`~ ")
-
-def classes_flags(s: str):
-    has_l = any(c.islower() for c in s)
-    has_u = any(c.isupper() for c in s)
-    has_d = any(c.isdigit() for c in s)
-    has_s = any(c in SYMBOLS for c in s)
-    return has_l, has_u, has_d, has_s
+import utils
+import sys
+import preprocessing.utils.utils as pre_ut
+import preprocessing.utils.normalize as norm
 
 
 def main():
+    # lectura del archivo principal
 
+    base_route = utils.get_route() / "mining" / "document_details.csv"
+    df = pre_ut.read_dataset(doc_name="documents_details.csv")
+    df["date"] = pre_ut.normalize_date(df["date"])
+    list_df = []
+    for index, row in df.iterrows():
+        print(f"---------------{index}-------------------")
+        df_details = {"title": row.title}
+        df = pre_ut.load_dataset_from_row(row=row)
+
+        for col in df.columns:
+            if pre_ut.is_date_column(col):
+                df[col] = pre_ut.normalize_date(df[col])
+
+        # agregar fecha del fichero principal como fecha inicial
+        if "last_modified_date" in df.columns:
+            print(df[["last_modified_date", "creation_date"]].head())
+
+        # Encriptar email
+        df = pre_ut.encrypt_email(df=df)
+
+        # Agregar fechas
+        df["created_date"] = row.date
+        df["created_modified"] = row.date
+        df_details["created_date"] = row.date
+
+        # Creación de mapas para la creación de índices
+        mapping = pre_ut.build_mapping(df=df, keywords=row.keywords)
+
+        # applicacion de l33t
+        df, df_details["ratio"] = norm.column_normalization(
+            df=df, leet_type="PROFILE_A"
+        )
+        df["pass_type"] = df["password"].map(norm.detect_password_type)
+        df_details["password_patterns"] = df["pass_type"].value_counts().to_dict()
+
+        list_df.append({"dataframe": df, "details": df_details})
+
+    print(list_df)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
