@@ -1,0 +1,5 @@
+ca.pem
+.env
+.dockerignore
+*.ods
+metadata/
