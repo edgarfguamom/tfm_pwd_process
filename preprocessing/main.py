@@ -2,6 +2,7 @@ import utils
 import sys
 import preprocessing.utils.utils as pre_ut
 import preprocessing.utils.normalize as norm
+import preprocessing.utils.features as fea
 
 
 def main():
@@ -35,17 +36,23 @@ def main():
         # Creación de mapas para la creación de índices
         mapping = pre_ut.build_mapping(df=df, keywords=row.keywords)
 
-        # applicacion de l33t
+        # Aplicación de l33t
         df, df_details["ratio"] = norm.column_normalization(
             df=df, leet_type="PROFILE_A"
         )
         df["pass_type"] = df["password"].map(norm.detect_password_type)
         df_details["password_patterns"] = df["pass_type"].value_counts().to_dict()
 
-        list_df.append({"dataframe": df, "details": df_details})
+        df_feat = fea.compute_features(df=df, col="password")
+        df_norm = fea.compute_features(df=df, col="password_leet")
 
-    print(list_df)
+        list_df.append(
+            {
+                "dataframe": df,
+                "df_feat": df_feat,
+                "df_norm": df_norm,
+                "details": df_details,
+            }
+        )
 
-
-if __name__ == "__main__":
-    sys.exit(main())
+    return list_df

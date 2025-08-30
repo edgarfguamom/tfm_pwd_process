@@ -1,15 +1,35 @@
 import os
 import re
-import csv
 import hmac
 import hashlib
 import pandas as pd
-import unicodedata, pathlib
-import datetime as dt
-from elasticsearch.helpers import bulk
 from pandas.api.types import infer_dtype
 
 import utils as g_ut
+
+
+PROFILE_A = {
+    "@": "a",
+    "4": "a",
+    "0": "o",
+    "1": "l",
+    "!": "i",
+    "3": "e",
+    "5": "s",
+    "7": "t",
+    "$": "s",
+}
+PROFILE_B = {
+    "@": "a",
+    "4": "a",
+    "0": "o",
+    "1": "i",
+    "!": "i",
+    "3": "e",
+    "5": "s",
+    "7": "t",
+    "$": "s",
+}
 
 
 def read_dataset(
@@ -200,30 +220,6 @@ def build_mapping(df: pd.DataFrame, keywords: set[str]) -> dict[str, str]:
         elif col_norm in keywords:
             mapping[col_norm] = infer_datatype(series=df[col], date_format=False)
     return mapping
-
-
-PROFILE_A = {
-    "@": "a",
-    "4": "a",
-    "0": "o",
-    "1": "l",
-    "!": "i",
-    "3": "e",
-    "5": "s",
-    "7": "t",
-    "$": "s",
-}
-PROFILE_B = {
-    "@": "a",
-    "4": "a",
-    "0": "o",
-    "1": "i",
-    "!": "i",
-    "3": "e",
-    "5": "s",
-    "7": "t",
-    "$": "s",
-}
 
 
 def apply_leet(s: str, table: dict) -> str:
