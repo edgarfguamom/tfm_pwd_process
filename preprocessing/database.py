@@ -2,7 +2,9 @@ from typing import List
 from elasticsearch import Elasticsearch
 import os
 import utils as g_utils
+from dotenv import load_dotenv
 
+load_dotenv()
 
 main_mapping = {}
 

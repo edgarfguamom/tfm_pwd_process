@@ -4,7 +4,6 @@ import hmac
 import hashlib
 import pandas as pd
 from pandas.api.types import infer_dtype
-
 import utils as g_ut
 
 
@@ -220,22 +219,3 @@ def build_mapping(df: pd.DataFrame, keywords: set[str]) -> dict[str, str]:
         elif col_norm in keywords:
             mapping[col_norm] = infer_datatype(series=df[col], date_format=False)
     return mapping
-
-
-def apply_leet(s: str, table: dict) -> str:
-    if not isinstance(s, str):
-        return s
-    return s.translate(str.maketrans(table))
-
-
-def process(parquet_in: str, parquet_out: str, profile: str):
-    table = PROFILE_A if profile.upper() == "A" else PROFILE_B
-    df = pd.read_parquet(parquet_in)
-    base_col = "password_norm" if "password_norm" in df.columns else "password"
-    df["password_leet"] = [apply_leet(x, table) for x in df[base_col]]
-    df.to_parquet(parquet_out, index=False)
-
-    changed = (df["password_leet"] != df[base_col]).sum()
-    total = len(df)
-    ratio = round(changed / total * 100, 2)
-    print(f"{parquet_in}: {changed}/{total} ({ratio}%) modificadas")

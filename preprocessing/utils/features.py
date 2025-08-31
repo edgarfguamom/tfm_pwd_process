@@ -1,14 +1,13 @@
 import pandas as pd
+from preprocessing.utils.utils import PROFILE_A, PROFILE_B
+import math
+import regex as re
+from collections import Counter
+from typing import Dict
+
 
 SYMBOLS = set(r"!@#$%^&*()-_=+[]{};:'\",.<>/?\|`~ ")
-
-
-def classes_flags(s: str):
-    has_l = any(c.islower() for c in s)
-    has_u = any(c.isupper() for c in s)
-    has_d = any(c.isdigit() for c in s)
-    has_s = any(c in SYMBOLS for c in s)
-    return has_l, has_u, has_d, has_s
+SYMBOL_CATS = {"Pc", "Pd", "Ps", "Pe", "Pi", "Pf", "Po", "Sm", "Sc", "Sk", "So"}
 
 
 def digit_suffix_len(s: str) -> int:
@@ -29,13 +28,6 @@ def max_run_len(s: str) -> int:
         else:
             cur = 1
     return best
-
-
-def bigram_diversity(s: str) -> float:
-    if len(s) < 2:
-        return 0.0
-    seen = {s[i : i + 2] for i in range(len(s) - 1)}
-    return len(seen) / (len(s) - 1)
 
 
 def compute_features(df: pd.DataFrame, col: str) -> pd.DataFrame:
@@ -67,7 +59,7 @@ def compute_features(df: pd.DataFrame, col: str) -> pd.DataFrame:
 
     df_feat["bigram_diversity"] = s.apply(bigram_diversity)
 
-    # reusar si ya existen en df
+    # reusar las columnas si ya existen en df
     for colname in ["has_year", "starts_with_letter", "has_symbol"]:
         if colname in df.columns and colname not in df_feat.columns:
             df_feat[colname] = df[colname]
