@@ -99,5 +99,6 @@ def class_features(s: str, *, count_space: bool = False) -> Dict[str, float]:
         "maxrun_D": _max_run("D"),
         "maxrun_S": _max_run("S"),
         "cls_transitions": transitions,
+        "tpl": "+".join(tpl),
         "length": n,
     }

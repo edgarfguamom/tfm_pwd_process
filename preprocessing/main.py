@@ -4,7 +4,9 @@ import preprocessing.utils.utils as pre_ut
 import preprocessing.utils.normalize as norm
 import preprocessing.utils.features as fea
 import preprocessing.utils.harvester as har
-import preprocessing.utils.stadistics as stats
+from preprocessing.utils.stadistics.bigrams import extract_bigram_features_row
+from preprocessing.utils.stadistics.digit_suffix import trailing_digit_features
+from preprocessing.utils.stadistics.basic_detec import class_features
 
 
 DATASET_ID = "ds_2025_08_30_01"
@@ -15,7 +17,6 @@ def main():
     base_route = utils.get_route() / "mining" / "document_details.csv"
     df = pre_ut.read_dataset(doc_name="documents_details.csv")
     df["date"] = pre_ut.normalize_date(df["date"])
-    list_df = []
 
     for index, row in df.iterrows():
         print(f"---------------{index}-------------------")
@@ -69,48 +70,34 @@ def main():
         }
 
         print(df.columns)
-        df_pass_char = df["password_leet"].map(
-            lambda s: stats.basic_detec.class_features(s)
-        )
-        df = pd.concat(
-            [df, pd.DataFrame(list(df_pass_char)).add_prefix("orig_")], axis=1
+        print("realizando clasificación de features")
+        df_pass_char = df_norm["password_leet"].map(lambda s: class_features(s))
+        df_norm = pd.concat(
+            [df_norm, pd.DataFrame(list(df_pass_char)).add_prefix("orig_")], axis=1
         )
 
         # Detección de bigramas y sufijos numérico
-        bi = df["password_leet"].map(stats.bigrams.extract_bigram_features_row)
-        suf = df["password_leet"].map(stats.digit_suffix.trailing_digit_features)
+        print(df_norm.columns)
+        print("detectando bigramas")
+        bi = df_norm["password_leet"].map(extract_bigram_features_row)
+        print("detectando sufijos numéricos")
+        suf = df_norm["password_leet"].map(trailing_digit_features)
 
         df = pd.concat([df, pd.DataFrame(list(bi)), pd.DataFrame(list(suf))], axis=1)
 
-        df_norm = df.drop(
+        # Seguridad eliminación de contraseña solo patrones
+        df_charge = df.drop(
             columns=["password", "password_nfkc", "password_leet"], errors="ignore"
         )
-        print(df.columns)
-        print(df.head())
 
-        # detecciónde caracterers
-
-        # # Creación de mapas para la creación de índices
-        # mapping = pre_ut.build_mapping(df=df, keywords=row.keywords)
-        #
-        #
-        # print(df_norm)
-        # print(df_details)
-
-        # df_feat = fea.compute_features(df=df_not_enc, col="password")
-        # df_norm = fea.compute_features(df=df_not_enc, col="password_leet")
-        # print(df_norm.columns)
-        #
-        # list_df.append(
-        #     {
-        #         "dataframe": df,
-        #         "df_feat": df_feat,
-        #         # "df_norm": df_norm,
-        #         "details": df_details,
-        #     }
+        # norm_data = har.write_partitioned_parquet(
+        #     df=df_charge,
+        #     dataset_id=DATASET_ID,
+        #     stage="normalized",
+        #     partition_cols=["dataset_id"],
+        #     schema_version="test",
         # )
-
-    return list_df
+        # print(f"datos cargados en el fichero {norm_data}")
 
 
 main()

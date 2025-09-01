@@ -13,9 +13,9 @@ def digit_suffix_len(s: str) -> int:
         Return:
             - (int): Número detectado, en caso de no encontrarlo lanza 0
     """
-    if not s:
+    if not str(s):
         return 0
-    m = re.search(r"(\d+)$", s)
+    m = re.search(r"(\d+)$", str(s))
     return len(m.group(1)) if m else 0
 
 

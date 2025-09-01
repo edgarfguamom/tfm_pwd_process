@@ -24,7 +24,7 @@ def bigram_stats_from_text(text: str, pad_edges: bool = True):
                 alphabet_size=A,
                 ))
     """
-    u = list(text)
+    u = list(str(text))
     if pad_edges:
         u = [PAD_L] + u + [PAD_R]
     if len(u) < 2:
@@ -76,7 +76,7 @@ def bigram_stats_from_text(text: str, pad_edges: bool = True):
 
 def template_of(s: str) -> str:
     out = []
-    for ch in s:
+    for ch in str(s):
         if ch.isalpha():
             out.append("L")
         elif ch.isdigit():
