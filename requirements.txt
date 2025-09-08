@@ -2,3 +2,5 @@ regex==2025.7.34
 pyarrow==21.0.0
 pandas==2.3.1
 elasticsearch==9.1.0
+pytest==8.4.2
+matplotlib==3.10.6

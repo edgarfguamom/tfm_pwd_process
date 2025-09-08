@@ -22,6 +22,10 @@ def main():
         print(f"---------------{index}-------------------")
         df_details = {"title": row.title}
         df: pd.DataFrame = pre_ut.load_dataset_from_row(row=row)
+        columns_to_drop = [
+            col for col in df.columns if col not in ["password", "email"]
+        ]
+        df = df.drop(columns=columns_to_drop)
         for col in df.columns:
             if pre_ut.is_date_column(col):
                 df[col] = pre_ut.normalize_date(df[col])
@@ -69,7 +73,6 @@ def main():
             "share_empty_after_norm": float((df_norm["password_norm"] == "").mean()),
         }
 
-        print(df.columns)
         print("realizando clasificación de features")
         df_pass_char = df_norm["password_leet"].map(lambda s: class_features(s))
         df_norm = pd.concat(
@@ -77,27 +80,33 @@ def main():
         )
 
         # Detección de bigramas y sufijos numérico
-        print(df_norm.columns)
-        print("detectando bigramas")
         bi = df_norm["password_leet"].map(extract_bigram_features_row)
-        print("detectando sufijos numéricos")
         suf = df_norm["password_leet"].map(trailing_digit_features)
 
-        df = pd.concat([df, pd.DataFrame(list(bi)), pd.DataFrame(list(suf))], axis=1)
-
-        # Seguridad eliminación de contraseña solo patrones
-        df_charge = df.drop(
-            columns=["password", "password_nfkc", "password_leet"], errors="ignore"
+        df = pd.concat(
+            [df_norm, pd.DataFrame(list(bi)), pd.DataFrame(list(suf))], axis=1
         )
 
-        # norm_data = har.write_partitioned_parquet(
-        #     df=df_charge,
-        #     dataset_id=DATASET_ID,
-        #     stage="normalized",
-        #     partition_cols=["dataset_id"],
-        #     schema_version="test",
+        print(f"resultado final archivo {index}")
+        print("columns")
+        print(df.columns)
+        print("info")
+        p = df.head(1).to_dict()
+        for key, data in p.items():
+            print(f" {key} - {data}")
+        # Seguridad eliminación de contraseña solo patrones
+        # df_charge = df.drop(
+        #     columns=["password", "password_nfkc", "password_leet"], errors="ignore"
         # )
-        # print(f"datos cargados en el fichero {norm_data}")
+
+        norm_data = har.write_partitioned_parquet(
+            df=df,
+            dataset_id=DATASET_ID,
+            stage="normalized_email_pass",
+            partition_cols=None,
+            schema_version="stable",
+        )
+        print(f"datos cargados en el fichero {norm_data}")
 
 
 main()

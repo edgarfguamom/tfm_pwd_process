@@ -87,9 +87,7 @@ def template_of(s: str) -> str:
 
 
 def extract_bigram_features_row(pwd: str) -> dict:
-    # sobre caracteres normalizados + l33t (ya en df['password_leet'])
     stats = bigram_stats_from_text(pwd, pad_edges=True)
-    # sobre plantilla L/D/S
     tpl = template_of(pwd)
     tpl_stats = bigram_stats_from_text(tpl, pad_edges=True)
     return {

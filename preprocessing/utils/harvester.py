@@ -45,7 +45,8 @@ def write_partitioned_parquet(
     pq.write_to_dataset(
         table,
         root_path=str(out_dir),
-        partition_cols=[c for c in partition_cols if c in df.columns],
+        # partition_cols=[c for c in partition_cols if c in df.columns],
+        partition_cols=None,
         use_dictionary=True,
     )
     return out_dir
