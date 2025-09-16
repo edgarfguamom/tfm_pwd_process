@@ -1,0 +1,12 @@
+{
+  "n": 5,
+  "alpha": 0.5,
+  "log_base": "e",
+  "avg_logprob_char": -3.1585251833003887,
+  "perplexity": 23.535859241991506,
+  "total_chars_scored": 467960,
+  "timestamp": "2025-09-07T21:41:24Z",
+  "config_hash": "876ebe52c8239a7996970126a795be27f8d5a43bf16af935cff41348a2dc94de",
+  "train_fingerprint": "2ad0c33a99a2bcf5245624e725cc5c0a0b57e8ea1efe4aa48d7425a2fe071c35",
+  "test_fingerprint": "387b21f827dc32531a9d3ab0a8838fb6775c7a5c72b51dbf3aad7ce75968a6a4"
+}

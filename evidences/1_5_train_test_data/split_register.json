@@ -1,0 +1,13 @@
+{
+  "input": "evidences/normalized_email_pass-stable/",
+  "out_dir": "evidences/markov_data",
+  "rows_total": 215094,
+  "rows_train": 172075,
+  "rows_test": 43019,
+  "min_len": 1,
+  "dedup": true,
+  "test_size": 0.2,
+  "seed": 42,
+  "field": "password_leet",
+  "length_bins": 10
+}

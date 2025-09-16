@@ -1,0 +1,2 @@
+rows_test_original,rows_merged_for_eval,missing_pcfg_scores,missing_markov_scores,mean_NLL_PCFG,mean_NLL_Markov,mean_CEchar_PCFG,mean_CEchar_Markov,pcfg_OOV_rate
+43019,43019,0,0,630.1558635459074,31.603749461961364,68.21928991211088,3.2480467874691916,0.0

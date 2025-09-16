@@ -1,0 +1,14 @@
+{
+  "input": "evidences/normalized-test/",
+  "out_dir": "evidences/markov",
+  "rows_total": 215094,
+  "rows_train": 172075,
+  "rows_test": 43019,
+  "only_plaintext": true,
+  "min_len": 1,
+  "dedup": true,
+  "test_size": 0.2,
+  "seed": 42,
+  "field": "password_leet",
+  "length_bins": 10
+}

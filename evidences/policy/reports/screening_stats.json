@@ -1,0 +1,19 @@
+{
+  "computed_at": "2025-09-15T21:46:53.294039+00:00",
+  "total_records": 215094,
+  "unique_passwords": 215094,
+  "prevalence_quantiles": {
+    "0.5": 1,
+    "0.9": 1,
+    "0.99": 1
+  },
+  "max_prevalence": 1,
+  "mean_prevalence": 1.0,
+  "unique_prefixes": 215091,
+  "thresholds": {
+    "threshold_count": 50,
+    "threshold_datasets": 2,
+    "hash_prefix_len": 8
+  },
+  "seen_in_breaches_rate": 0.0
+}

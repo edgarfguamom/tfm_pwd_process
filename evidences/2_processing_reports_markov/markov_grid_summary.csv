@@ -1,0 +1,4 @@
+n,perplexity,avg_logprob_char,total_chars_scored,metrics_file
+4,18.27062683371591,-2.905294679254885,467960,/home/pixefnife/Documents/metactor/evidences/reports_markov/markov_metrics_n4.json
+6,18.27062683371591,-2.905294679254885,467960,/home/pixefnife/Documents/metactor/evidences/reports_markov/markov_metrics_n6.json
+5,23.535859241991506,-3.1585251833003887,467960,/home/pixefnife/Documents/metactor/evidences/reports_markov/markov_metrics_n5.json

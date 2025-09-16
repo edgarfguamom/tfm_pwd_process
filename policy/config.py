@@ -1,0 +1,17 @@
+from __future__ import annotations
+import dataclasses
+
+
+@dataclasses.dataclass
+class ScreeningConfig:
+    threshold_count: int = 50
+    threshold_datasets: int = 2
+    hash_prefix_len: int = 8
+
+
+@dataclasses.dataclass
+class PolicyConfig:
+    min_length: int = 12
+    block_year: bool = True
+    block_numeric_suffix_len: int = 4
+    use_screening_flag: bool = True
