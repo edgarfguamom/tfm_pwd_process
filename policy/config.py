@@ -15,3 +15,8 @@ class PolicyConfig:
     block_year: bool = True
     block_numeric_suffix_len: int = 4
     use_screening_flag: bool = True
+    use_template_hot: bool = False
+    template_topk: int = 100
+    template_minshare: float = 0.01
+    template_col: str = "template"
+    weight_col: str | None = None

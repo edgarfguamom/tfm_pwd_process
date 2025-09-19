@@ -1,0 +1,25 @@
+{
+  "minlen": 12,
+  "suffix_ge": 4,
+  "block_year": true,
+  "use_screening": true,
+  "use_template": true,
+  "affected_any": 0.8347327215078059,
+  "affected_minlen": 0.7856286088872771,
+  "affected_suffix": 0.22511553088417158,
+  "affected_year": 0.027262499186402223,
+  "affected_screening": 0.0,
+  "affected_template": 0.0,
+  "before_count": 215094,
+  "after_allow": 35548,
+  "benefit_high": 0.7228095623308879,
+  "knee_score": -0.2768672748867662,
+  "policy": {
+    "min_length": 12,
+    "block_year": true,
+    "block_numeric_suffix_len": 4,
+    "use_screening_flag": true
+  },
+  "note": "No hubo combinación ≤ max_affected; se seleccionó la rodilla del frente de Pareto.",
+  "suggested_max_affected": 0.8347327215078059
+}

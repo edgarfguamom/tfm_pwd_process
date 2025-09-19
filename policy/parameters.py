@@ -1,10 +1,20 @@
 import argparse
 
 
-def build_arg_parser_ext() -> argparse.ArgumentParser:
+def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         description="Aplicación de políticas en los archivos analizados"
     )
+    ap.add_argument("--use-template-hot", action="store_true", default=False)
+    ap.add_argument("--pcfg-topk", type=int, default=100)
+    ap.add_argument("--pcfg-minshare", type=float, default=0.01)
+    ap.add_argument("--pcfg-template-col", default="template")
+    ap.add_argument(
+        "--weight-col",
+        default=None,
+        help="Columna con el recuento/ocurrencias por fila",
+    )
+
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     # ----- run (pipeline estándar) -----

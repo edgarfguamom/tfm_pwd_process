@@ -87,8 +87,6 @@ def main():
             [df_norm, pd.DataFrame(list(bi)), pd.DataFrame(list(suf))], axis=1
         )
 
-        print(f"resultado final archivo {index}")
-        print("columns")
         print(df.columns)
         print("info")
         p = df.head(1).to_dict()
@@ -99,14 +97,14 @@ def main():
         #     columns=["password", "password_nfkc", "password_leet"], errors="ignore"
         # )
 
-        norm_data = har.write_partitioned_parquet(
-            df=df,
-            dataset_id=DATASET_ID,
-            stage="normalized_email_pass",
-            partition_cols=None,
-            schema_version="stable",
-        )
-        print(f"datos cargados en el fichero {norm_data}")
+        # norm_data = har.write_partitioned_parquet(
+        #     df=df,
+        #     dataset_id=DATASET_ID,
+        #     stage="normalized_email_pass",
+        #     partition_cols=None,
+        #     schema_version="stable",
+        # )
+        # print(f"datos cargados en el fichero {norm_data}")
 
 
 main()
