@@ -62,7 +62,6 @@ def read_dataset(
     df = df.dropna(how="all")
     df = df.drop_duplicates()
     total_rows = len(df)
-
     if total_rows > 0 and df.shape[1] > 0:
         valid_ratio = df.notna().sum() / total_rows
         df = df.loc[:, valid_ratio >= min_valid_ratio]

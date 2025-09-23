@@ -1,17 +1,8 @@
 import pandas as pd
-from collections import Counter
-
-
-def to_bool(s):
-    if pd.isna(s):
-        return False
-    if isinstance(s, (bool, int)):
-        return bool(s)
-    s = str(s).strip().lower()
-    return s in {"1", "true", "t", "yes", "y", "si", "sí"}
 
 
 def safe_quantile(series: pd.Series, q: float):
+    series = series.dropna()
     if series.empty:
         return None
     try:
@@ -20,47 +11,39 @@ def safe_quantile(series: pd.Series, q: float):
         return None
 
 
-def top_k_templates(series: pd.Series, k: int = 5):
-    if series is None or series.empty:
+def ensure_length(df: pd.DataFrame) -> pd.Series:
+    if "length" in df.columns:
+        return df["length"].astype(float)
+    if "password_leet" in df.columns:
+        return df["password_leet"].astype(str).str.len().astype(float)
+    raise ValueError(
+        "No se encontró 'length' ni 'password_leet' para derivar longitud."
+    )
+
+
+def to_bool_series(s: pd.Series) -> pd.Series:
+    if s is None:
+        return pd.Series([], dtype=bool)
+
+    def _tb(x):
+        if pd.isna(x):
+            return False
+        if isinstance(x, (bool, int)):
+            return bool(x)
+        x = str(x).strip().lower()
+        return x in {"1", "true", "t", "yes", "y", "si", "sí"}
+
+    return s.map(_tb)
+
+
+def top_templates(series: pd.Series, k: int = 5):
+    if series is None or series.isna().all():
         return []
-    cnt = Counter(series.dropna().astype(str))
-    total = sum(cnt.values())
-    top = cnt.most_common(k)
-    return [
-        {"template": t, "count": c, "pct": (c / total if total else 0.0)}
-        for t, c in top
-    ]
-
-
-def compute_coverage_at_n(df_dom: pd.DataFrame, n_list, score_col: str):
-    """
-    Proxy de cobertura@N local por dominio:
-    - Ordena por 'score_col' (mejor -> peor) dentro del dominio.
-    - Cobertura@N = min(N, |dom|) / |dom| (si interpretas score como ranking del mismo set).
-      Para un proxy más informativo, usa 'template' y cobertura de contraseñas cubiertas por top-N plantillas.
-    """
-    results = {}
-    if df_dom.empty:
-        return {int(n): 0.0 for n in n_list}
-    m = len(df_dom)
-    if "template" in df_dom.columns and df_dom["template"].notna().any():
-        counts = df_dom["template"].value_counts(dropna=True)
-        cum = counts.cumsum()
-        for n in n_list:
-            n = int(n)
-            covered = int(cum.iloc[: min(n, len(cum))].sum()) if not cum.empty else 0
-            results[n] = covered / m if m else 0.0
-        return results
-
-    asc = True
-    if df_dom[score_col].notna().any():
-        s_min, s_max = df_dom[score_col].min(), df_dom[score_col].max()
-        if s_max is not None and s_min is not None and s_max > 0 and s_max > abs(s_min):
-            asc = False
-
-    df_sorted = df_dom.sort_values(score_col, ascending=asc)
-    for n in n_list:
-        n = int(n)
-        covered = min(n, m)
-        results[n] = covered / m if m else 0.0
-    return results
+    vc = series.dropna().astype(str).value_counts()
+    tot = int(vc.sum())
+    out = []
+    for tpl, cnt in vc.head(k).items():
+        out.append(
+            {"template": tpl, "count": int(cnt), "pct": (cnt / tot if tot else 0.0)}
+        )
+    return out

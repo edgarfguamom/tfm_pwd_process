@@ -79,6 +79,7 @@ def index_elasticsearch(
         verify=verify_certs,
     )
     br.raise_for_status()
+
     # Lgos para control de errores
     res = br.json()
     if res.get("errors"):

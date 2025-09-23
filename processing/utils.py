@@ -96,9 +96,8 @@ def save_parquet(df: pd.DataFrame, path: str):
             - df (DataFrame): DataFrame a almacenar
             - path (str): Ruta del fichero
     """
-    p = get_route() / path
-
-    os.makedirs(os.path.dirname(p), exist_ok=True)
+    p = os.path.dirname(get_route() / path)
+    os.makedirs(p, exist_ok=True)
     df.to_parquet(p, index=False)
 
 
@@ -109,8 +108,8 @@ def save_json(obj: Dict[str, Any], path: str):
             - obj (Dict[str, Any]]): Diccionario a almacenar
             - path (str): Ruta del fichero
     """
-    p = get_route() / path
-    os.makedirs(os.path.dirname(p), exist_ok=True)
+    p = os.path.dirname(get_route() / path)
+    os.makedirs(p, exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2)
 

@@ -2,8 +2,6 @@ import utils
 import pandas as pd
 import preprocessing.utils.utils as pre_ut
 import preprocessing.utils.normalize as norm
-import preprocessing.utils.features as fea
-import preprocessing.utils.harvester as har
 from preprocessing.utils.stadistics.bigrams import extract_bigram_features_row
 from preprocessing.utils.stadistics.digit_suffix import trailing_digit_features
 from preprocessing.utils.stadistics.basic_detec import class_features
@@ -40,11 +38,13 @@ def main():
         df["password_id"] = df["password"].map(norm.make_password_id)
         df_email = pd.DataFrame(list(email_id))
         df = pd.concat([df.drop(columns=["email"], errors="ignore"), df_email], axis=1)
+        print(f"Número de registros {len(df)}")
         df["dataset_id"] = norm.make_dataset_id(name=row.document_name)
 
         df["pass_type"] = df["password"].map(norm.detect_password_type)
         df_details["password_patterns"] = df["pass_type"].value_counts().to_dict()
 
+        print(f"Número de registros 2: {len(df)}")
         # guardado de datos puros
         df_charge = df.copy()
         df_charge = df_charge.drop(columns=["password"], errors="ignore")
@@ -60,6 +60,8 @@ def main():
         plain_df = df[df["pass_type"] == "plaintext"].copy()
         hash_df = df[df["pass_type"] != "plaintext"].copy()
         df["model_include"] = df["pass_type"] == "plaintext"
+        print(f"texto plano = {len(plain_df)}")
+        print(f"hash = {len(hash_df)}")
 
         # Normalización
         df_norm, df_details["ratio"] = norm.column_normalization(
@@ -87,11 +89,12 @@ def main():
             [df_norm, pd.DataFrame(list(bi)), pd.DataFrame(list(suf))], axis=1
         )
 
-        print(df.columns)
-        print("info")
-        p = df.head(1).to_dict()
-        for key, data in p.items():
-            print(f" {key} - {data}")
+        # print(df.columns)
+        # print("info")
+        # p = df.head(1).to_dict()
+        # for key, data in p.items():
+        #     print(f" {key} - {data}")
+        # print(df_details)
         # Seguridad eliminación de contraseña solo patrones
         # df_charge = df.drop(
         #     columns=["password", "password_nfkc", "password_leet"], errors="ignore"

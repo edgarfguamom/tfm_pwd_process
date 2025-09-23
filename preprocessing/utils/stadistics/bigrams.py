@@ -1,4 +1,3 @@
-from preprocessing.utils.utils import PROFILE_A, PROFILE_B
 import math
 from collections import Counter
 import pandas as pd

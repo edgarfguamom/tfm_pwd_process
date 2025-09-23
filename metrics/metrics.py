@@ -1,8 +1,4 @@
-import os
 import json
-import math
-import argparse
-from collections import Counter, defaultdict
 import pandas as pd
 from metrics.utils import to_bool, safe_quantile, top_k_templates, compute_coverage_at_n
 
