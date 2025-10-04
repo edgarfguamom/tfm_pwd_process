@@ -16,6 +16,17 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
 
     sub = ap.add_subparsers(dest="cmd", required=True)
+    ap.add_argument(
+        "--min-domain-n",
+        type=int,
+        default=50,
+        help="Tamaño mínimo por dominio para reportarlo",
+    )
+    ap.add_argument(
+        "--no-etld1",
+        action="store_true",
+        help="No agrupar por eTLD+1 (usa dominio tal cual)",
+    )
 
     # ----- run (pipeline estándar) -----
     run = sub.add_parser("run", help="Ejecuta screening + políticas + facts")
@@ -56,5 +67,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     rc.add_argument("--markov", default=None)
     rc.add_argument("--outdir", default=".")
     rc.add_argument("--max-affected", type=float, default=0.35)
+    rc.add_argument("--minlen-min", type=int, default=8)
+    rc.add_argument("--minlen-max", type=int, default=16)
+    rc.add_argument("--suffix-min", type=int, default=2)
+    rc.add_argument("--suffix-max", type=int, default=6)
+    rc.add_argument("--recommend-minlen-floor", type=int, default=9)
+    rc.add_argument("--recommend-suffix-floor", type=int, default=6)
 
     return ap

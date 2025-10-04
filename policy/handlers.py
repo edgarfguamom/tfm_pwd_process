@@ -1,7 +1,6 @@
 from __future__ import annotations
 from pathlib import Path
 import json
-import pandas as pd
 
 from policy.config import ScreeningConfig, PolicyConfig
 from policy.io import load_inputs
@@ -42,6 +41,8 @@ def handle_run(args, reports_dir: Path, facts_dir: Path) -> None:
         template_minshare=args.pcfg_minshare,
         template_col=args.pcfg_template_col,
         weight_col=args.weight_col,
+        min_domain_n=args.min_domain_n,
+        group_etld1=not args.no_etld1,
     )
 
     df = load_inputs(args.input, args.markov)
@@ -134,22 +135,65 @@ def handle_sweep(args, reports_dir: Path, facts_dir: Path) -> None:
     print(f"Sweep generado → {out}")
 
 
-def handle_recommend(args, reports_dir, facts_dir):
+def handle_recommend(args, reports_dir: Path, facts_dir: Path) -> None:
     df = load_inputs(args.input, args.markov)
-    scr_cfg = ScreeningConfig()
+
+    if getattr(args, "use_template_hot", False):
+        print("uso de plantillas")
+        df, tpl_info = add_template_hot_flag(
+            df,
+            PolicyConfig(
+                use_template_hot=True,
+                template_col=getattr(args, "pcfg_template_col", "template"),
+                template_topk=getattr(args, "pcfg_topk", 50),
+                template_minshare=getattr(args, "pcfg_minshare", 0.01),
+                weight_col=getattr(args, "weight_col", None),
+            ),
+        )
+        print(
+            f"[recommend] template_hot_rate={float(df['template_hot'].mean()):.4f} | {tpl_info}"
+        )
+
+    scr_cfg = ScreeningConfig(
+        threshold_count=getattr(args, "screen_threshold_count", 50),
+        threshold_datasets=getattr(args, "screen_threshold_datasets", 2),
+        hash_prefix_len=getattr(args, "hash_prefix_len", 8),
+    )
     df = add_privacy_and_flags(df, scr_cfg)
-    df, _ = compute_screening_flags(df, scr_cfg)
+    df, _ = compute_screening_flags(
+        df, scr_cfg, weight_col=getattr(args, "weight_col", None)
+    )
 
     df = compute_risk_bands(df)
 
-    high_mask = df["risk_band"].astype(str).eq("high")
-    swdf = sweep_policies(df, high_mask=high_mask)
+    high_mask = (
+        df["risk_band"].astype(str).eq("high") if "risk_band" in df.columns else None
+    )
+
+    minlens = range(getattr(args, "minlen_min", 8), getattr(args, "minlen_max", 11) + 1)
+    suffixes = range(getattr(args, "suffix_min", 4), getattr(args, "suffix_max", 6) + 1)
+    use_tpl_opts = (True, False) if args.use_template_hot else (False,)
+
+    swdf = sweep_policies(
+        df,
+        minlen_range=minlens,
+        suffix_range=suffixes,
+        use_template_opts=use_tpl_opts,
+        high_mask=high_mask,
+    )
+
+    sweep_out = reports_dir / "sensitivity_for_recommend.parquet"
+    swdf.to_parquet(sweep_out, index=False)
+    print(f"[recommend] sweep guardado en → {sweep_out}")
+    print(f"[recommend] min(affected_any) = {float(swdf['affected_any'].min()):.4f}")
 
     rec = recommend_policy(
         swdf,
-        max_affected=args.max_affected,
-        minlen_floor=12,
-        suffix_floor=4,
+        max_affected=getattr(args, "max_affected", 0.50),
+        minlen_floor=getattr(args, "recommend_minlen_floor", 9),
+        suffix_floor=getattr(args, "recommend_suffix_floor", 5),
+        prefer_screening=False,
+        prefer_year=True,
     )
 
     (reports_dir / "policy_recommendation.json").write_text(
@@ -166,4 +210,4 @@ def handle_recommend(args, reports_dir, facts_dir):
             }
         ],
     )
-    print(f"Recomendaciones → {reports_dir / 'policy_recommendation.json'}")
+    print(f"Recomendación → {reports_dir / 'policy_recommendation.json'}")

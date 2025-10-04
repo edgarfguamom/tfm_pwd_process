@@ -89,12 +89,12 @@ def main():
             [df_norm, pd.DataFrame(list(bi)), pd.DataFrame(list(suf))], axis=1
         )
 
-        # print(df.columns)
-        # print("info")
-        # p = df.head(1).to_dict()
-        # for key, data in p.items():
-        #     print(f" {key} - {data}")
-        # print(df_details)
+        print(df.columns)
+        print("info")
+        p = df.head(1).to_dict()
+        for key, data in p.items():
+            print(f" {key} - {data}")
+        print(df_details)
         # Seguridad eliminación de contraseña solo patrones
         # df_charge = df.drop(
         #     columns=["password", "password_nfkc", "password_leet"], errors="ignore"

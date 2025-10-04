@@ -89,16 +89,15 @@ def read_parquet_frame(path: str, cols: Optional[List[str]] = None) -> pd.DataFr
     return pd.read_parquet(p, columns=cols) if cols else pd.read_parquet(p)
 
 
-def save_parquet(df: pd.DataFrame, path: str):
-    """
-    Almacena un dataframe en un partque en una ruta designada
-        Params:
-            - df (DataFrame): DataFrame a almacenar
-            - path (str): Ruta del fichero
-    """
-    p = os.path.dirname(get_route() / path)
-    os.makedirs(p, exist_ok=True)
+def save_parquet(df, path, default_name="data.parquet"):
+    p = Path(path)
+    if p.exists() and p.is_dir():
+        p = p / default_name
+    if p.suffix == "":
+        p = p.with_suffix(".parquet")
+    p.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(p, index=False)
+    return str(p)
 
 
 def save_json(obj: Dict[str, Any], path: str):
@@ -110,7 +109,8 @@ def save_json(obj: Dict[str, Any], path: str):
     """
     p = os.path.dirname(get_route() / path)
     os.makedirs(p, exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f:
+
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2)
 
 

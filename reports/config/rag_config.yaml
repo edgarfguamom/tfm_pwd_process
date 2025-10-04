@@ -1,0 +1,17 @@
+llm:
+  enabled: true          
+  provider: openai       
+  model: gpt-4o-mini
+  temperature: 0.2
+  max_tokens: 500
+
+sections:
+  order: [resumen, patrones, cobertura, politicas, rrhh]
+
+render:
+  html: true             # genera HTML con pandoc si está instalado
+  pdf: false             # a true si tienes TeX y quieres PDF
+
+paths:
+  prompts_yaml: reports/templates/prompts.yaml
+

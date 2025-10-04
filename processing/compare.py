@@ -1,12 +1,12 @@
 from __future__ import annotations
-import re, json, glob
-from pathlib import Path
-from typing import Dict, List
+import re
+import json
+from typing import List
 import pandas as pd
 import matplotlib.pyplot as plt
 from utils import get_route
 
-REPORTS = get_route() / "evidences/reports_markov"
+REPORTS = get_route() / "evidences/markov_rview/reports"
 
 
 def load_metrics() -> pd.DataFrame:

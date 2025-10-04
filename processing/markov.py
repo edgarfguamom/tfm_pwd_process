@@ -1,5 +1,6 @@
 from __future__ import annotations
 import argparse
+from pathlib import Path
 import pandas as pd
 from processing.logs import get_integrated_logger
 from processing.utils import read_parquet_frame, save_parquet, save_json, load_config
@@ -98,6 +99,12 @@ def cmd_score(args):
         print("error")
         LOGGER.warning("Debug score no calculado: %s", e)
 
+    LOGGER.info(
+        "[debug] args.out=%r  is_dir=%s  exists=%s",
+        args.out,
+        Path(args.out).is_dir(),
+        Path(args.out).exists(),
+    )
     save_parquet(out, args.out)
     LOGGER.info("Scores escritos en %s (filas=%s)", args.out, len(out))
     print(f"Puntajes guardados en {args.out} ({len(out)} filas)")

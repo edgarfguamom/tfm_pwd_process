@@ -20,3 +20,5 @@ class PolicyConfig:
     template_minshare: float = 0.01
     template_col: str = "template"
     weight_col: str | None = None
+    min_domain_n: int = 50
+    group_etld1: bool = True

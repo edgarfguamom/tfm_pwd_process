@@ -12,10 +12,7 @@ from haystack import Document
 def index_elasticsearch(
     docs, index_name: str, es_url: str, es_user: str, es_pass: str, verify_certs=True
 ):
-    """
-    Indexación mínima sin dependencias grandes (usa requests si no tienes el cliente oficial).
-    Si tienes 'elasticsearch' python, puedes cambiar por helpers.bulk.
-    """
+    """ """
 
     # Crea índice con mapeo sencillo si no existe
     mapping = {

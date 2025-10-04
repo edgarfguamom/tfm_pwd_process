@@ -3,7 +3,10 @@ import datetime as dt
 import hashlib
 import json
 from pathlib import Path
+import pandas as pd
+import tldextract
 from typing import Any, Dict, List
+
 import re
 
 
@@ -37,3 +40,21 @@ def write_jsonl(path: Path, rows: List[Dict[str, Any]]) -> None:
     with path.open("w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def etld1_series(domain: pd.Series) -> pd.Series:
+    """
+    Devuelve eTLD+1 (dominio base) para cada dominio.
+    Usa tldextract si está disponible; si no, cae a un parseo simple.
+    """
+    dom = domain.astype(str).str.strip().str.lower().fillna("")
+    try:
+        ext = dom.map(lambda d: tldextract.extract(d))
+        etld1 = ext.map(lambda x: f"{x.domain}.{x.suffix}" if x.suffix else x.domain)
+        return etld1.where(etld1.ne(""), dom)
+    except Exception:
+        # Fallback muy simple: último par de tokens
+        parts = dom.str.split(".")
+        return parts.map(
+            lambda p: ".".join(p[-2:]) if len(p) >= 2 else (p[0] if p else "")
+        )

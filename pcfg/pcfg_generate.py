@@ -68,14 +68,15 @@ def main():
     )
     args = ap.parse_args()
 
-    model_r = get_route() / str(args.model)
-    out_file = get_route() / str(args.out_guesses)
+    # Rutas resueltas respecto a tu raíz
+    model_path = get_route() / str(args.model)
+    out_path = get_route() / str(args.out_guesses)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    os.makedirs(os.path.dirname(args.out_guesses), exist_ok=True)
-
-    model = load_model(model_r)
+    model = load_model(model_path)
     templates = model["templates"][: args.top_templates]
     emissions = model["emissions"]
+    bucket_totals = model.get("bucket_totals", {})
 
     rows = []
     for t in templates:
@@ -83,26 +84,41 @@ def main():
         parts = parse_template(tname)
         lists = []
         ok = True
-        for part in parts:
-            cls = part
-            cands = []
-            bucket_totals = model.get("bucket_totals", {})
+
+        for cls in parts:
             cls_buckets = [
                 (k, v) for k, v in bucket_totals.items() if k.startswith(f"{cls}:")
             ]
             cls_buckets.sort(key=lambda kv: kv[1], reverse=True)
             cls_buckets = cls_buckets[:5]
-            for key, _cnt in cls_buckets:
-                arr = emissions.get(key, [])[: args.per_bucket_topM]
+
+            sub_total = sum(v for _, v in cls_buckets)
+            if sub_total <= 0:
+                ok = False
+                break
+
+            cands = []
+            for key, cnt in cls_buckets:
+                prior = cnt / sub_total
+                if prior <= 0:
+                    continue
+                arr = emissions.get(key, [])
+                if args.per_bucket_topM is not None:
+                    arr = arr[: args.per_bucket_topM]
                 for d in arr:
-                    cands.append((d["token"], d["logprob"]))
+                    lp = math.log(prior) + d["logprob"]
+                    cands.append((d["token"], lp))
+
             if not cands:
                 ok = False
                 break
+
             cands.sort(key=lambda x: x[1], reverse=True)
             lists.append(cands[: args.per_bucket_topM])
+
         if not ok or not lists:
             continue
+
         combos = k_best_product(lists, args.max_per_template)
         for toks, lp_emit in combos:
             pwd = "".join(toks)
@@ -112,13 +128,13 @@ def main():
     df = pd.DataFrame(rows)
     if df.empty:
         pd.DataFrame(columns=["template", "password", "logprob"]).to_parquet(
-            args.out_guesses, index=False
+            out_path, index=False
         )
         return
 
     df.sort_values("logprob", ascending=False, inplace=True)
     df = df.drop_duplicates(subset=["password"], keep="first")
-    df.to_parquet(out_file, index=False)
+    df.to_parquet(out_path, index=False)
 
 
 if __name__ == "__main__":

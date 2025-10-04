@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 
 
-def coverage_by_templates_df(df: pd.DataFrame, K_list: Iterable[int]) -> pd.DataFrame:
+def coverage_by_templates_df(df: pd.DataFrame, K_list=(10, 100, 1000)) -> pd.DataFrame:
     rows = []
     for dom, g in df.groupby("domain", dropna=False):
         r = {"domain": "" if pd.isna(dom) else dom}
@@ -13,11 +13,14 @@ def coverage_by_templates_df(df: pd.DataFrame, K_list: Iterable[int]) -> pd.Data
                 r[f"coverage_tpl_at_{K}"] = 0.0
         else:
             vc = s.dropna().astype(str).value_counts()
+            n = len(g)  # ¡denominador correcto: nº de contraseñas del dominio!
             cum = vc.cumsum()
-            n = len(g)
             for K in K_list:
                 covered = int(cum.iloc[: min(K, len(cum))].sum()) if n else 0
-                r[f"coverage_tpl_at_{K}"] = covered / n if n else 0.0
+                val = (covered / n) if n else 0.0
+                r[f"coverage_tpl_at_{K}"] = max(
+                    0.0, min(1.0, float(val))
+                )  # clip a [0,1]
         rows.append(r)
     return pd.DataFrame(rows)
 
@@ -37,7 +40,7 @@ def coverage_mass_by_score_df(
     if split_col in df.columns:
         dft = df[df[split_col].eq(test_value)].copy()
     else:
-        dft = df.copy()  # Solo para que funcione
+        dft = df.copy()  # Para que no de error
 
     dft = dft.dropna(subset=[score_col])
     for dom, g in dft.groupby("domain", dropna=False):

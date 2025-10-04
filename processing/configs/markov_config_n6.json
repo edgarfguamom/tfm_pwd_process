@@ -1,2 +1,2 @@
-{ "n": 4, "alpha": 0.5, "start_token": "\u0002", "end_token": "\u0003",
+{ "n": 6, "alpha": 0.5, "start_token": "\u0002", "end_token": "\u0003",
   "unk_token": "\u0001", "field": "password_leet", "log_base": "e" }
